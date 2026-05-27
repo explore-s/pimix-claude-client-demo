@@ -19,7 +19,7 @@ claude → 本地 MITM 代理 → [公网 HTTPS + 设备签名 + X-Nonce] → �
 
 ## 关联仓库
 - 服务端：[`our-claude-x-server`](https://github.com/pimix-hk/our-claude-x-server)（Java，真 Bearer 在此注入）
-- 前端：[`our-claude-x-web`](https://github.com/pimix-hk/our-claude-x-web)（React）
+- 前端：[`our-claude-x-frontend`](https://github.com/pimix-hk/our-claude-x-frontend)（React）
 
 ## 状态
 M1（仅 CLI；桌面 App 列后续）。架构总览见 L0 大框架文档 `x-system-architecture.html`。

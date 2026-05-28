@@ -1,4 +1,4 @@
-# our-claude-x-client
+# pimix-claude-client
 
 our-claude-x 的**客户端①**。对外分发、运行在用户机器上。
 
@@ -18,8 +18,8 @@ claude → 本地 MITM 代理 → [公网 HTTPS + 设备签名 + X-Nonce] → �
 与服务端仓库严格隔离，发布节奏独立。
 
 ## 关联仓库
-- 服务端：[`our-claude-x-server`](https://github.com/pimix-hk/our-claude-x-server)（Java，真 Bearer 在此注入）
-- 前端：[`our-claude-x-frontend`](https://github.com/pimix-hk/our-claude-x-frontend)（React）
+- 服务端：[`pimix-claude-server`](https://github.com/pimix-hk/pimix-claude-server)（Java，真 Bearer 在此注入）
+- 前端：[`pimix-claude-frontend`](https://github.com/pimix-hk/pimix-claude-frontend)（React）
 
 ## 状态
 M1（仅 CLI；桌面 App 列后续）。架构总览见 L0 大框架文档 `x-system-architecture.html`。

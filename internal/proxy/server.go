@@ -2,14 +2,17 @@ package proxy
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"crypto/ed25519"
 	"crypto/tls"
 	"fmt"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -195,11 +198,21 @@ func (s *Server) signAndSend(method, path, rawQuery string, body []byte, inbound
 		return nil, fmt.Errorf("sign: %w", err)
 	}
 
+	debugLog("[pimix-proxy] %s %s body_len=%d ce=%q te=%q ct=%q sha256_prefix=%s",
+		method, path, len(body),
+		inboundHeaders.Get("Content-Encoding"),
+		inboundHeaders.Get("Transfer-Encoding"),
+		inboundHeaders.Get("Content-Type"),
+		safePrefix(headers.BodySHA, 12))
+
 	target := *s.gatewayURL
 	target.Path = path
 	target.RawQuery = rawQuery
 
-	outReq, err := http.NewRequest(method, target.String(), strings.NewReader(string(body)))
+	// bytes.NewReader rather than strings.NewReader(string(body)) — the latter
+	// round-trips through a UTF-8 string which can mutilate non-UTF-8 byte
+	// content. JSON should be UTF-8 clean, but be defensive.
+	outReq, err := http.NewRequest(method, target.String(), bytes.NewReader(body))
 	if err != nil {
 		return nil, fmt.Errorf("build forward: %w", err)
 	}
@@ -212,6 +225,21 @@ func (s *Server) signAndSend(method, path, rawQuery string, body []byte, inbound
 	outReq.Header.Set(HeaderOriginHost, originalHost)
 
 	return s.upstream.Do(outReq)
+}
+
+// debugLog writes to stderr when PIMIX_DEBUG env is set (any non-empty value).
+func debugLog(format string, args ...any) {
+	if os.Getenv("PIMIX_DEBUG") == "" {
+		return
+	}
+	log.Printf(format, args...)
+}
+
+func safePrefix(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n] + "..."
 }
 
 func copyForwardableHeaders(dst, src http.Header) {

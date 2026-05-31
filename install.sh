@@ -27,7 +27,7 @@ set -euo pipefail
 
 PIMIX_VERSION="${PIMIX_VERSION:-latest}"
 INSTALL_DIR="${PIMIX_INSTALL_DIR:-${HOME}/.local/bin}"
-DL_BASE="${PIMIX_DL_BASE:-https://dl.pimix.ai}"
+DL_BASE="${PIMIX_DL_BASE:-https://github.com/explore-s/pimix-claude-client-demo/releases/download}"
 FORCE=0
 DO_UNINSTALL=0
 INSTALL_CLAUDE=1
@@ -179,14 +179,17 @@ if [[ "$INSTALL_CLAUDE" -eq 1 ]]; then
   if command -v claude >/dev/null 2>&1; then
     ok "Claude Code already on PATH: $(command -v claude)"
   else
-    step "Claude Code official CLI not detected; attempting auto-install"
-    claude_installer="${DL_BASE%/}/claude/install.sh"
-    if curl -fsSL "$claude_installer" 2>/dev/null | bash; then
-      ok "Claude Code installed"
-    else
-      warn "Claude Code auto-install failed or unavailable from ${claude_installer}"
-      warn "install manually then re-run 'pimix run' to verify"
-    fi
+    warn "Claude Code official CLI not detected."
+    warn "Anthropic 官方安装脚本在中国大陆地区被拦截,请用 npm 镜像装(国内可达):"
+    warn ""
+    warn "  Node.js (Ubuntu/Debian):"
+    warn "    curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -"
+    warn "    sudo apt-get install -y nodejs"
+    warn ""
+    warn "  Claude Code CLI:"
+    warn "    sudo npm install -g @anthropic-ai/claude-code --registry=https://registry.npmmirror.com"
+    warn ""
+    warn "装完后回来跑 'pimix run -- -p hello' 验证。"
   fi
 else
   warn "skipping Claude Code auto-install (--no-install-claude)"

@@ -2,6 +2,69 @@
 
 pimix-claude 的**客户端①**。对外分发、运行在用户机器上。
 
+## 一键安装(M1 demo)
+
+> demo 服务端: `http://47.86.37.91:8888`(URL 已烤进二进制,无需配置 env)
+> 推荐在干净的 Linux 测试机上跑(VPS / Docker / 全新装的 Ubuntu)
+
+```sh
+# 1. 装 Node + Claude Code CLI (国内 npm 镜像)
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt-get install -y nodejs
+sudo npm install -g @anthropic-ai/claude-code --registry=https://registry.npmmirror.com
+
+# 2. 装 pimix (一行装,从 GitHub Release 拉对应平台二进制)
+curl -fsSL https://github.com/explore-s/pimix-claude-client-demo/releases/latest/download/install.sh | bash
+source ~/.profile
+
+# 3. 用
+pimix login
+# → 终端打印 approval URL,任何浏览器(电脑/手机)打开 → 点"批准"
+pimix run -- -p "Say hello in one sentence."
+# → Claude 真实回答
+```
+
+### 高级用法
+
+```sh
+pimix --version           # 看版本
+pimix status              # 看当前 session / gateway / claude 路径
+pimix run -- <claude args>  # 任意 claude 参数透传
+```
+
+### 升级 / 重装
+
+```sh
+curl -fsSL https://github.com/explore-s/pimix-claude-client-demo/releases/latest/download/install.sh | bash -s -- --force
+```
+
+### 重新登录(session 过期 / server 重启 / 切账号)
+
+```sh
+rm -f ~/.pimix/state.json
+pimix login
+```
+
+### 切到自己的 server
+
+```sh
+# 临时(当前 shell):
+export PIMIX_GATEWAY_URL=http://your-server:port
+# 永久:写进 ~/.bashrc
+echo 'export PIMIX_GATEWAY_URL=http://your-server:port' >> ~/.bashrc
+```
+
+### 卸载(M3 完整 uninstall 未实施,M1 手动)
+
+```sh
+rm -rf ~/.pimix ~/.local/bin/pimix
+# 如果需要恢复登录前的 ~/.claude.json:从 ~/.pimix/configbackups/<最新>/ 找
+```
+
+---
+
+## 项目说明
+
 - **技术栈**:Go(1.26+,单静态二进制,`CGO_ENABLED=0`)× 4 平台(linux/amd64, linux/arm64, darwin/amd64, darwin/arm64)
 - **职责**:设备 keypair 登录、本地 MITM + `HTTPS_PROXY` 注入、合成凭证 + `~/.claude.json` 身份同步(写前备份)、每请求 nonce+sha256+ed25519 签名、自更新(M3)
 - **分发**:`install.sh` / 对象存储·CDN

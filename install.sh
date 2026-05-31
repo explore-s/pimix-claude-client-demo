@@ -117,8 +117,14 @@ fi
 
 # ---------- download + verify ----------
 
-VERSION_PATH="${PIMIX_VERSION}"
-URL="${DL_BASE%/}/${VERSION_PATH}/${BIN_NAME}"
+if [[ "$PIMIX_VERSION" == "latest" && "$DL_BASE" == *"/releases/download" ]]; then
+  # GitHub Releases "latest" alias requires a different URL pattern:
+  #   releases/download/latest/X    ← what naive substitution gives → 404
+  #   releases/latest/download/X    ← what GitHub actually accepts
+  URL="${DL_BASE%/download}/latest/download/${BIN_NAME}"
+else
+  URL="${DL_BASE%/}/${PIMIX_VERSION}/${BIN_NAME}"
+fi
 SHA_URL="${URL}.sha256"
 
 step "create install dir: ${INSTALL_DIR}"

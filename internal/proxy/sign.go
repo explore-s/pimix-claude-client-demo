@@ -17,6 +17,8 @@ const (
 	HeaderBodySHA256 = "X-Pimix-Body-Sha256"
 	HeaderTimestamp  = "X-Pimix-Timestamp"
 	HeaderSignature  = "X-Pimix-Signature"
+	HeaderDeviceID   = "X-Pimix-Device-Id"
+	HeaderOriginHost = "X-Pimix-Origin-Host"
 )
 
 // SignedHeaders is the 4-tuple injected on every data-plane request.

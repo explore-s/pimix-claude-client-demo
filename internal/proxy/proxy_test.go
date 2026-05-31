@@ -157,6 +157,7 @@ func TestProxy_EndToEnd_SignsAndForwards(t *testing.T) {
 	srv, err := New(Config{
 		LeafIssuer: NewLeafIssuer(root),
 		DevicePriv: priv,
+		DeviceID:   "test-device-fixture",
 		GatewayURL: gateway.URL,
 	})
 	if err != nil {

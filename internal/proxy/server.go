@@ -22,6 +22,7 @@ import (
 type Server struct {
 	leafIssuer *LeafIssuer
 	devicePriv ed25519.PrivateKey
+	deviceID   string
 	gatewayURL *url.URL
 	upstream   *http.Client
 
@@ -34,6 +35,7 @@ type Server struct {
 type Config struct {
 	LeafIssuer *LeafIssuer
 	DevicePriv ed25519.PrivateKey
+	DeviceID   string // server uses this to look up the public key for verify
 	GatewayURL string
 }
 
@@ -44,6 +46,9 @@ func New(cfg Config) (*Server, error) {
 	if len(cfg.DevicePriv) != ed25519.PrivateKeySize {
 		return nil, fmt.Errorf("proxy.New: bad device key size")
 	}
+	if cfg.DeviceID == "" {
+		return nil, fmt.Errorf("proxy.New: DeviceID required (server filter needs it to fetch pubkey)")
+	}
 	u, err := url.Parse(cfg.GatewayURL)
 	if err != nil || u.Host == "" {
 		return nil, fmt.Errorf("proxy.New: invalid gateway URL %q", cfg.GatewayURL)
@@ -51,6 +56,7 @@ func New(cfg Config) (*Server, error) {
 	return &Server{
 		leafIssuer: cfg.LeafIssuer,
 		devicePriv: cfg.DevicePriv,
+		deviceID:   cfg.DeviceID,
 		gatewayURL: u,
 		upstream:   &http.Client{Timeout: 5 * time.Minute},
 	}, nil
@@ -202,7 +208,8 @@ func (s *Server) signAndSend(method, path, rawQuery string, body []byte, inbound
 	outReq.Header.Set(HeaderBodySHA256, headers.BodySHA)
 	outReq.Header.Set(HeaderTimestamp, headers.Timestamp)
 	outReq.Header.Set(HeaderSignature, headers.Signature)
-	outReq.Header.Set("X-Pimix-Origin-Host", originalHost)
+	outReq.Header.Set(HeaderDeviceID, s.deviceID)
+	outReq.Header.Set(HeaderOriginHost, originalHost)
 
 	return s.upstream.Do(outReq)
 }

@@ -42,6 +42,7 @@ func runRun(args []string) error {
 	proxySrv, err := proxy.New(proxy.Config{
 		LeafIssuer: proxy.NewLeafIssuer(root),
 		DevicePriv: dk.Private,
+		DeviceID:   st.DeviceID, // server uses this to look up our pubkey for verify
 		GatewayURL: cfg.GatewayURL,
 	})
 	if err != nil {

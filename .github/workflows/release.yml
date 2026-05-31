@@ -53,11 +53,17 @@ jobs:
           fi
           BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           GIT_COMMIT="$(git rev-parse --short HEAD)"
-          MODULE='github.com/pimix-hk/pimix-claude-client/internal/version'
+          VERSION_MOD='github.com/pimix-hk/pimix-claude-client/internal/version'
+          CONFIG_MOD='github.com/pimix-hk/pimix-claude-client/internal/config'
+          # Demo deployment: bake jarvis (HK) gateway URL into the binary so
+          # users don't need to export PIMIX_GATEWAY_URL. Override per-machine
+          # still works at runtime via the env var (highest precedence).
+          DEMO_GATEWAY_URL='http://47.86.37.91:8888'
           LDFLAGS="-s -w \
-            -X '${MODULE}.Version=${VERSION}' \
-            -X '${MODULE}.BuildTime=${BUILD_TIME}' \
-            -X '${MODULE}.GitCommit=${GIT_COMMIT}'"
+            -X '${VERSION_MOD}.Version=${VERSION}' \
+            -X '${VERSION_MOD}.BuildTime=${BUILD_TIME}' \
+            -X '${VERSION_MOD}.GitCommit=${GIT_COMMIT}' \
+            -X '${CONFIG_MOD}.CompiledDefaultGatewayURL=${DEMO_GATEWAY_URL}'"
           go build -trimpath -ldflags="${LDFLAGS}" -o "${OUT}" ./cmd/pimix
           shasum -a 256 "${OUT}" > "${OUT}.sha256"
           ls -la "${OUT}"*
